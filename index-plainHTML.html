@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Viral-Stats</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Times New Roman", Times, serif;
+        font-size: 12px;
+        background: #f8f9fa;
+        color: #212529;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .brand-title {
+        font-family: "Times New Roman", Times, serif;
+        font-size: 4rem;
+        margin: 0;
+      }
+
+      .result-card {
+        border: 1px solid #ced4da;
+        background: #ffffff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        padding: 16px;
+        min-width: 260px;
+        border-radius: 8px;
+      }
+
+      .result-card p {
+        margin: 0 0 8px;
+        line-height: 1.4;
+      }
+
+      .result-card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .result-label {
+        font-weight: 700;
+      }
+
+      .center-button {
+        display: flex;
+        justify-content: center;
+        margin: 60px 0;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .primary-button {
+        background: #0d6efd;
+        color: #ffffff;
+        border: none;
+        padding: 14px 28px;
+        font-size: 1rem;
+        border-radius: 6px;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+
+      .modal-overlay.active {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 24px;
+        width: 100%;
+        max-width: 520px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .modal-box h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-size: 0.95rem;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .duration-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .secondary-button {
+        background: #adb5bd;
+        color: #212529;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+      }
+
+      .info-text {
+        color: #495057;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2 class="brand-title">Viral-Stats</h2>
+        <div class="result-card" id="resultados">
+          <p class="result-label">
+            Total de puntos de impacto de la cuenta en la semana:
+          </p>
+          <p id="resultado_total_puntos">0</p>
+          <p class="result-label">
+            ¿Cuál es el tipo de contenido que más puntos generó?
+          </p>
+          <p id="resultado_tipo_mas_puntos">Ninguno</p>
+        </div>
+      </div>
+
+      <div class="center-button">
+        <button class="primary-button" id="btnRegistrarPublicacion">
+          Registrar publicación
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modalPublicacion">
+      <div class="modal-box">
+        <h3>Registrar publicación</h3>
+        <div class="form-group">
+          <label for="publicacion_tipo">Formato de publicación</label>
+          <select id="publicacion_tipo">
+            <option value="">Seleccione un formato</option>
+            <option value="imagen">Imagen</option>
+            <option value="video">Video</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="section_titulo">
+          <label for="publicacion_titulo">¿Nombre de la publicación?</label>
+          <input
+            type="text"
+            id="publicacion_titulo"
+            placeholder="Escribe el título"
+          />
+        </div>
+
+        <div class="form-group hidden" id="section_visitas">
+          <label for="publicacion_visitas">¿Cantidad de visitas?</label>
+          <input
+            type="number"
+            id="publicacion_visitas"
+            min="0"
+            placeholder="0"
+          />
+        </div>
+
+        <div class="form-group hidden" id="section_imagen">
+          <label for="publicacion_veces_compartidas"
+            >¿Cantidad de veces que fue compartida?</label
+          >
+          <input
+            type="number"
+            id="publicacion_veces_compartidas"
+            min="0"
+            placeholder="0"
+          />
+        </div>
+
+        <div class="form-group hidden" id="section_video">
+          <label>¿Duración del Video?</label>
+          <div class="duration-grid">
+            <input
+              type="number"
+              id="publicacion_horas"
+              min="0"
+              placeholder="Hrs"
+            />
+            <input
+              type="number"
+              id="publicacion_minutos"
+              min="0"
+              max="59"
+              placeholder="Min"
+            />
+            <input
+              type="number"
+              id="publicacion_segundos"
+              min="0"
+              max="59"
+              placeholder="Seg"
+            />
+          </div>
+          <p class="info-text" id="publicacion_total_segundos">
+            Total: 0 segundos
+          </p>
+        </div>
+
+        <div class="actions">
+          <button class="secondary-button" id="publicacion_cancelar">
+            Cancelar
+          </button>
+          <button class="primary-button" id="publicacion_aceptar">
+            Aceptar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const btnRegistrar = document.getElementById("btnRegistrarPublicacion");
+      const modal = document.getElementById("modalPublicacion");
+      const selectTipo = document.getElementById("publicacion_tipo");
+      const sectionTitulo = document.getElementById("section_titulo");
+      const sectionVisitas = document.getElementById("section_visitas");
+      const sectionImagen = document.getElementById("section_imagen");
+      const sectionVideo = document.getElementById("section_video");
+      const inputTitulo = document.getElementById("publicacion_titulo");
+      const inputVisitas = document.getElementById("publicacion_visitas");
+      const inputCompartidas = document.getElementById(
+        "publicacion_veces_compartidas",
+      );
+      const inputHoras = document.getElementById("publicacion_horas");
+      const inputMinutos = document.getElementById("publicacion_minutos");
+      const inputSegundos = document.getElementById("publicacion_segundos");
+      const totalSegundosText = document.getElementById(
+        "publicacion_total_segundos",
+      );
+      const btnCancelar = document.getElementById("publicacion_cancelar");
+      const btnAceptar = document.getElementById("publicacion_aceptar");
+      const resultadoTotalPuntos = document.getElementById(
+        "resultado_total_puntos",
+      );
+      const resultadoTipoMasPuntos = document.getElementById(
+        "resultado_tipo_mas_puntos",
+      );
+
+      const publicaciones = [];
+
+      const resetForm = () => {
+        selectTipo.value = "";
+        inputTitulo.value = "";
+        inputVisitas.value = "";
+        inputCompartidas.value = "";
+        inputHoras.value = "";
+        inputMinutos.value = "";
+        inputSegundos.value = "";
+        totalSegundosText.textContent = "Total: 0 segundos";
+        sectionTitulo.classList.add("hidden");
+        sectionVisitas.classList.add("hidden");
+        sectionImagen.classList.add("hidden");
+        sectionVideo.classList.add("hidden");
+      };
+
+      const updateForm = () => {
+        const tipo = selectTipo.value;
+        const mostrarDatos = tipo === "imagen" || tipo === "video";
+        if (mostrarDatos) {
+          sectionTitulo.classList.remove("hidden");
+          sectionVisitas.classList.remove("hidden");
+        } else {
+          sectionTitulo.classList.add("hidden");
+          sectionVisitas.classList.add("hidden");
+        }
+        if (tipo === "imagen") {
+          sectionImagen.classList.remove("hidden");
+        } else {
+          sectionImagen.classList.add("hidden");
+        }
+        if (tipo === "video") {
+          sectionVideo.classList.remove("hidden");
+        } else {
+          sectionVideo.classList.add("hidden");
+        }
+      };
+
+      const updateSeconds = () => {
+        const horas = Math.max(0, Number(inputHoras.value) || 0);
+        const minutos = Math.max(0, Number(inputMinutos.value) || 0);
+        const segundos = Math.max(0, Number(inputSegundos.value) || 0);
+        const total = horas * 3600 + minutos * 60 + segundos;
+        totalSegundosText.textContent = `Total: ${total} segundos`;
+      };
+
+      const updateResultados = () => {
+        const totalPuntos = publicaciones.reduce(
+          (sum, item) => sum + item.puntos,
+          0,
+        );
+        const puntosImagen = publicaciones
+          .filter((item) => item.tipo === "imagen")
+          .reduce((sum, item) => sum + item.puntos, 0);
+        const puntosVideo = publicaciones
+          .filter((item) => item.tipo === "video")
+          .reduce((sum, item) => sum + item.puntos, 0);
+        const mejorTipo =
+          puntosImagen === 0 && puntosVideo === 0
+            ? "Ninguno"
+            : puntosImagen >= puntosVideo
+              ? "Imagen"
+              : "Video";
+        resultadoTotalPuntos.textContent = totalPuntos.toString();
+        resultadoTipoMasPuntos.textContent = mejorTipo;
+      };
+
+      const openModal = () => {
+        resetForm();
+        modal.classList.add("active");
+      };
+
+      const closeModal = () => {
+        modal.classList.remove("active");
+      };
+
+      btnRegistrar.addEventListener("click", openModal);
+      btnCancelar.addEventListener("click", closeModal);
+      selectTipo.addEventListener("change", updateForm);
+      inputHoras.addEventListener("input", updateSeconds);
+      inputMinutos.addEventListener("input", updateSeconds);
+      inputSegundos.addEventListener("input", updateSeconds);
+
+      btnAceptar.addEventListener("click", () => {
+        const tipo = selectTipo.value;
+        const titulo = inputTitulo.value.trim();
+        const visitas = Number(inputVisitas.value);
+
+        if (!tipo) {
+          alert("Seleccione el formato de publicación.");
+          return;
+        }
+        if (!titulo) {
+          alert("Ingrese el nombre de la publicación.");
+          return;
+        }
+        if (!Number.isInteger(visitas) || visitas < 0) {
+          alert("Ingrese una cantidad de visitas válida (número natural).");
+          return;
+        }
+
+        let puntos = 0;
+
+        if (tipo === "imagen") {
+          const compartidas = Number(inputCompartidas.value);
+          if (!Number.isInteger(compartidas) || compartidas < 0) {
+            alert("Ingrese la cantidad de veces compartida válida.");
+            return;
+          }
+          puntos = visitas + 8 * compartidas;
+          publicaciones.push({
+            tipo,
+            titulo,
+            visitas,
+            compartidas,
+            puntos,
+          });
+        }
+
+        if (tipo === "video") {
+          const horas = Math.max(0, Number(inputHoras.value) || 0);
+          const minutos = Math.max(0, Number(inputMinutos.value) || 0);
+          const segundos = Math.max(0, Number(inputSegundos.value) || 0);
+          if (minutos > 59 || segundos > 59) {
+            alert("Los minutos y segundos deben estar entre 0 y 59.");
+            return;
+          }
+          const totalSegundos = horas * 3600 + minutos * 60 + segundos;
+          puntos = visitas + 0.1 * totalSegundos;
+          publicaciones.push({
+            tipo,
+            titulo,
+            visitas,
+            duracionSegundos: totalSegundos,
+            puntos,
+          });
+        }
+
+        updateResultados();
+        closeModal();
+      });
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          closeModal();
+        }
+      });
+    </script>
+  </body>
+</html>

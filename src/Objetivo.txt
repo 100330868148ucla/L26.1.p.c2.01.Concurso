@@ -1,0 +1,48 @@
+"Viral-Stats"
+
+La cuenta de Instagram de una empresa quiere medir el impacto de sus publicaciones en una semana. Existen dos tipos de contenido: Videos e Imágenes. De cada publicación se conoce el título y el número de vistas.
+
+Se necesitan determinar los puntos de impacto de cada tipo de publicación para generar un reporte de:
+- Total de puntos de impacto de la cuenta en la semana.
+- ¿Cuál es el tipo de contenido que más puntos generó?
+
+📹 Para los videos los puntos de impacto se calculan sumando las vistas más 0.1 puntos por cada segundo que dura el video.
+
+📸 En el caso de las imágenes, sus puntos de impacto son las vistas más 8 puntos fijos por cada vez que fue compartida (el número de compartidos se conoce para cada imagen).
+
+Como planeo conseguir lo planteado?
+"Viral-Stats"
+Resumen: Se necesita determinar los puntos de cada tipo de publicación para generar un reporte de:
+-Total de puntos de importancia de las cuentas en la semana.
+-¿Cual es el tipo de contenido que más punto genera?
+
+Requerimientos:
+R1. Total de puntosImpacto de la semana
+R2. Cual es el tipo de contenido que más puntos generó?
+
+R1. Acumulador de puntosImpacto, usando Procesos Universal de Acumulador.
+
+R2. Proceso Universal Datos relativos al Mayo/Menor puntosImpacto
+
+Cl_mCuenta:
+-puntoDeImpacto
+-titulo
+-numeroVisitas
+-tipoDeContenido (video, imagenes)
+-contenidoMayorPuntosImpacto
++constructor (puntosDeImpacto.number, titulo.string, numeroVistas.number, tipoDeContenido string)
++comparadorDePuntosImpactoPorContenido
+
+Cl_mVideo:
+-pIVideo
+-duracionVideo
+-constructor()
++calcularPuntoDeImpacto
+puntoDeImpactoVideo=numeroVisitas+0.1*duracionVideo
+
+Cl_mImagen:
+-puntoDeImpactoImagen
+-vecesCompartidas
++constructor()
++calcularPuntoDeImpactoImagen
+puntoDeImpactoImagen=numeroVistas+8*vecesCompartidas
